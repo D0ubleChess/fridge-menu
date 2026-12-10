@@ -1,0 +1,14 @@
+# Java 编译和构建产物
+*.class
+*.war
+target/
+build/
+.gradle/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# macOS
+.DS_Store
