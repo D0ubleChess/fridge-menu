@@ -12,3 +12,10 @@ out/
 
 # macOS
 .DS_Store
+
+# 本地开发计划与协作记录
+/开发计划.md
+/.local-work/
+
+# 本地运行凭据
+/.env
