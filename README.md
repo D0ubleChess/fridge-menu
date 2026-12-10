@@ -6,7 +6,7 @@
 
 ## 实现思路
 
-菜谱、食材和它们之间的对应关系将保存在 MySQL 中。Java 后端将每道菜的必需食材与用户勾选的食材按种类比较，得到缺少的食材清单。网站还计划支持菜谱的新增、查询、编辑和删除。
+菜谱、食材和它们之间的对应关系保存在 MySQL 中。开发库自带 12 道家常菜和 20 种食材。后续的选菜页面将比较用户勾选的食材与每道菜的必需食材，列出还缺的食材。
 
 ## 启动开发环境
 
@@ -26,6 +26,24 @@ docker compose ps
 ```
 
 打开 [Compose 首页](http://127.0.0.1:8081/)。数据库为 `fridge_menu`，应用用户为 `fridge_app`，MySQL 在本机端口 `3307` 提供调试连接。停止服务可运行 `docker compose down`，数据保存在命名卷中。首次初始化后请保留对应的本地密码。
+
+### 初始化和核对菜谱数据
+
+首次启动空数据卷时，MySQL 按文件名顺序执行 [建表 SQL](db/init/01-schema.sql) 和 [样例 SQL](db/init/02-sample-data.sql)。已有数据卷的开发环境可在项目根目录手动执行下面的命令，保留现有数据卷。建表脚本只创建缺失的表；三张菜谱业务表均为空时，样例脚本才写入整批数据。样例不包含管理员账户。
+
+```sh
+cat db/init/01-schema.sql db/init/02-sample-data.sql | docker compose exec -T db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" exec mysql --default-character-set=utf8mb4 -u "$MYSQL_USER" "$MYSQL_DATABASE"'
+```
+
+每道菜包含预计用时、按顺序保存的步骤、必需食材及参考用量。[菜谱封面](src/main/webapp/assets/covers/)可随应用离线使用，每张成菜图的文件名对应 `recipe.cover_key`，`pantry.jpg` 是默认封面。
+
+用[样例核对 SQL](db/check-samples.sql)列出每道菜还缺几种食材，以及它们的名称：
+
+```sh
+docker compose exec -T db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" exec mysql --default-character-set=utf8mb4 -t -u "$MYSQL_USER" "$MYSQL_DATABASE"' < db/check-samples.sql
+```
+
+只有鸡蛋和番茄时，番茄炒蛋缺料为 0，番茄鸡蛋面只缺挂面，青椒土豆丝缺青椒和土豆。油、盐和水按常备调料处理。
 
 ### 本机 Tomcat 调试
 
