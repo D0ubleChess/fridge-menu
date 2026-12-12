@@ -10,6 +10,8 @@
 
 Java 接口比较必需食材与已选食材，返回 `ready` 和 `almost` 两组，同组按用时、菜谱 ID 排序。以鸡蛋和番茄为例，可访问 [本机匹配接口](http://127.0.0.1:8081/api/matches?ingredientId=1&ingredientId=2)。`almost` 中每道菜的 `missingIngredient` 给出缺少的食材。
 
+打开[菜谱图册](http://127.0.0.1:8081/recipes)可以浏览全部菜谱，也可以按菜名和菜品分类组合查找。点开菜谱可看成菜图、用时、每种食材的参考用量和分步做法。详情沿用首页保存的冰箱食材，逐项标出已有和缺少的食材。从详情返回图册时会保留查找条件。
+
 ## 启动开发环境
 
 打开首页即可选菜。[运行状态页](http://127.0.0.1:8081/status)展示 MySQL 实际返回的数据库名称和 UTC 查询时间。
@@ -47,7 +49,7 @@ docker compose exec -T db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" exec mysql --defaul
 
 只有鸡蛋和番茄时，番茄炒蛋缺料为 0，番茄鸡蛋面只缺挂面，青椒土豆丝缺青椒和土豆。油、盐和水按常备调料处理。
 
-用标准样例启动后，可运行 `python3 tests/test_matches.py` 核对匹配接口的缺料名称、排序和参数处理。
+用标准样例启动后，运行 `python3 -B -m unittest discover -s tests` 可核对匹配分组与缺料名称、图册组合筛选、详情返回链接和无效菜谱提示。
 
 ### 本机 Tomcat 调试
 

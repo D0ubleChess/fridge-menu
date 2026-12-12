@@ -1,0 +1,8 @@
+<%@ page pageEncoding="UTF-8" %>
+<header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="<c:url value='/'/>"><span class="fridge-mark" aria-hidden="true"><i></i></span>冰箱里有什么</a>
+    <nav aria-label="主导航">
+        <a href="<c:url value='/'/>#pantry">按食材选菜</a>
+        <a href="<c:url value='/recipes'/>">菜谱图册</a>
+    </nav>
+</div></header>

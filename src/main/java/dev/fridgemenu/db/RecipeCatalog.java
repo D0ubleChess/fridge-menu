@@ -1,12 +1,15 @@
 package dev.fridgemenu.db;
 
+import com.google.gson.Gson;
 import javax.sql.DataSource;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -21,7 +24,12 @@ public class RecipeCatalog {
     public record Match(long id, String name, String category, int minutes, String coverKey,
                         Ingredient missingIngredient) {}
     public record Matches(List<Match> ready, List<Match> almost) {}
+    public record RecipeInfo(long id, String name, String category, int minutes, String coverKey,
+                             String summary) {}
+    public record Portion(long id, String name, String amount) {}
+    public record Detail(RecipeInfo info, List<Portion> portions, List<String> steps) {}
 
+    private static final Gson JSON = new Gson();
     private final DataSource source;
 
     public RecipeCatalog(DataSource source) {
@@ -64,6 +72,48 @@ public class RecipeCatalog {
             }
         }
         return recipes;
+    }
+
+    private RecipeInfo readInfo(ResultSet row) throws SQLException {
+        return new RecipeInfo(row.getLong("id"), row.getString("name"), row.getString("category"),
+                row.getInt("minutes"), row.getString("cover_key"), row.getString("summary"));
+    }
+
+    public List<RecipeInfo> summaries() throws SQLException {
+        String sql = "SELECT id, name, category, minutes, cover_key, summary FROM recipe ORDER BY minutes, id";
+        List<RecipeInfo> items = new ArrayList<>();
+        try (Connection conn = source.getConnection(); Statement query = conn.createStatement();
+             ResultSet rows = query.executeQuery(sql)) {
+            while (rows.next()) items.add(readInfo(rows));
+        }
+        return items;
+    }
+
+    public Optional<Detail> detail(long id) throws SQLException {
+        String sql = """
+                SELECT r.id, r.name, r.category, r.minutes, r.cover_key, r.summary, r.steps,
+                       i.id AS ingredient_id, i.name AS ingredient_name, ri.amount
+                FROM recipe r
+                LEFT JOIN recipe_ingredient ri ON ri.recipe_id = r.id
+                LEFT JOIN ingredient i ON i.id = ri.ingredient_id
+                WHERE r.id = ? ORDER BY i.id
+                """;
+        try (Connection conn = source.getConnection(); PreparedStatement query = conn.prepareStatement(sql)) {
+            query.setLong(1, id);
+            try (ResultSet rows = query.executeQuery()) {
+                if (!rows.next()) return Optional.empty();
+                RecipeInfo info = readInfo(rows);
+                List<String> steps = List.of(JSON.fromJson(rows.getString("steps"), String[].class));
+                List<Portion> portions = new ArrayList<>();
+                do {
+                    long ingredientId = rows.getLong("ingredient_id");
+                    if (!rows.wasNull()) {
+                        portions.add(new Portion(ingredientId, rows.getString("ingredient_name"), rows.getString("amount")));
+                    }
+                } while (rows.next());
+                return Optional.of(new Detail(info, portions, steps));
+            }
+        }
     }
 
     public Matches matches(Set<Long> selected) throws SQLException {

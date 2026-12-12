@@ -12,9 +12,10 @@
 <body>
 <header class="site-header"><div class="shell header-inner">
     <a class="brand" href="<c:url value='/'/>"><span class="fridge-mark" aria-hidden="true"><i></i></span>冰箱里有什么</a>
-    <c:if test="${not unavailable}"><nav aria-label="页内导航">
-        <a href="#pantry">我的食材</a><a href="#results">菜谱匹配</a>
-    </nav></c:if>
+    <nav aria-label="主导航">
+        <c:if test="${not unavailable}"><a href="#pantry">我的食材</a><a href="#results">菜谱匹配</a></c:if>
+        <a href="<c:url value='/recipes'/>">菜谱图册</a>
+    </nav>
 </div></header>
 <main class="shell">
 <c:choose><c:when test="${unavailable}">
@@ -29,7 +30,7 @@
         <img class="hero-photo" src="<c:url value='/assets/covers/pantry.jpg'/>" alt="" fetchpriority="high">
     </section>
     <noscript><p>请启用 JavaScript 以勾选食材并即时匹配菜谱。</p></noscript>
-    <div class="workspace" id="workspace" data-api="<c:url value='/api/matches'/>" data-covers="<c:url value='/assets/covers/'/>">
+    <div class="workspace" id="workspace" data-api="<c:url value='/api/matches'/>" data-covers="<c:url value='/assets/covers/'/>" data-detail="<c:url value='/recipes/detail'/>">
         <section id="pantry" class="pantry panel" aria-labelledby="pantry-title">
             <div class="heading-row"><h2 id="pantry-title">我的食材</h2><button type="button" id="clear" class="text-button" disabled>清空</button></div>
             <p class="selection-note">已选 <strong id="selected-count">0</strong> 种食材</p>
@@ -58,14 +59,17 @@
             <div id="empty-fridge">
                 <p class="intro">选择食材开始匹配，或从下面的一道菜试起。</p>
                 <section aria-labelledby="preview-title" id="sample-recipes">
-                    <h3 id="preview-title">菜谱预览</h3>
+                    <div class="heading-row preview-heading"><h3 id="preview-title">菜谱预览</h3>
+                        <a class="sample-button" href="<c:url value='/recipes'/>">浏览全部菜谱 <span aria-hidden="true">→</span></a>
+                    </div>
                     <div class="card-grid">
                         <c:forEach items="${previews}" var="recipe">
                             <article class="recipe-card">
                                 <img src="<c:url value='/assets/covers/'/><c:out value='${recipe.coverKey()}'/>" alt="" width="480" height="320">
                                 <div class="card-body">
                                     <p class="meta"><c:out value="${recipe.category()}"/> · ${recipe.minutes()} 分钟</p>
-                                    <h4><c:out value="${recipe.name()}"/></h4>
+                                    <c:url var="detailUrl" value="/recipes/detail"><c:param name="id" value="${recipe.id()}"/><c:param name="from" value="home"/></c:url>
+                                    <h4><a class="recipe-link" href="<c:out value='${detailUrl}'/>"><c:out value="${recipe.name()}"/></a></h4>
                                     <button class="sample-button" data-ids="${recipe.ingredientIds()}" type="button" aria-label="选入<c:out value='${recipe.name()}'/>的食材">选入这道菜的食材 <span aria-hidden="true">↗</span></button>
                                 </div>
                             </article>

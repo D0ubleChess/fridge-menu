@@ -1,3 +1,5 @@
+import {readPantry, savePantry, onPantryChange} from "./pantry.js";
+
 const workspace = document.querySelector("#workspace");
 if (workspace) startPicker(workspace);
 
@@ -5,7 +7,6 @@ function startPicker(root) {
     const byId = (id) => document.getElementById(id);
     const choices = Array.from(byId("choices").querySelectorAll("button"));
     const names = new Map(choices.map(button => [Number(button.dataset.id), button.textContent]));
-    const storageKey = "fridge-menu.pantry";
     const picker = byId("picker");
     const compact = window.matchMedia("(max-width: 740px)");
     picker.open = !compact.matches;
@@ -13,12 +14,7 @@ function startPicker(root) {
     byId("choose-link").addEventListener("click", () => { picker.open = true; });
 
     function savedSelection() {
-        try {
-            const ids = JSON.parse(localStorage.getItem(storageKey));
-            return new Set(Array.isArray(ids) ? ids.filter(id => names.has(id)) : []);
-        } catch {
-            return new Set();
-        }
+        return new Set([...readPantry()].filter(id => names.has(id)));
     }
 
     let selected = savedSelection();
@@ -38,11 +34,7 @@ function startPicker(root) {
 
     function updateSelection() {
         selected = new Set([...selected].filter(id => names.has(id)));
-        try {
-            localStorage.setItem(storageKey, JSON.stringify([...selected]));
-        } catch {
-            // 浏览器禁止本地存储时仍可在当前页面选菜。
-        }
+        savePantry(selected);
         renderSelection();
     }
 
@@ -90,11 +82,9 @@ function startPicker(root) {
         updateSelection();
         byId("results-title").focus();
     });
-    window.addEventListener("storage", event => {
-        if (event.key === storageKey || event.key === null) {
-            selected = savedSelection();
-            renderSelection();
-        }
+    onPantryChange(() => {
+        selected = savedSelection();
+        renderSelection();
     });
     byId("retry").addEventListener("click", refreshMatches);
 
@@ -143,8 +133,14 @@ function startPicker(root) {
             image.loading = "lazy";
             const body = document.createElement("div");
             body.className = "card-body";
-            body.append(textElement("p", "meta", recipe.category + " · " + recipe.minutes + " 分钟"),
-                textElement("h4", "", recipe.name));
+            const url = new URL(root.dataset.detail, location.href);
+            url.searchParams.set("id", recipe.id);
+            url.searchParams.set("from", "home");
+            const link = textElement("a", "recipe-link", recipe.name);
+            link.href = url.href;
+            const title = document.createElement("h4");
+            title.append(link);
+            body.append(textElement("p", "meta", recipe.category + " · " + recipe.minutes + " 分钟"), title);
             if (recipe.missingIngredient) {
                 body.append(textElement("span", "missing", "缺 " + recipe.missingIngredient.name));
             }
