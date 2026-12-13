@@ -23,6 +23,7 @@ a { color: inherit; }
 .fridge-mark i { position: absolute; top: 15px; left: 5px; height: 6px; border-left: 2px solid white; }
 nav { gap: 1.5rem; }
 nav a { font-size: .87rem; color: var(--muted); text-decoration: none; }
+nav a[aria-current="page"] { color: var(--green); font-weight: 700; }
 nav a:hover, .text-button:hover:enabled, .sample-button:hover { text-decoration: underline; }
 .hero {
     position: relative; isolation: isolate; overflow: hidden; margin: 26px 0 32px;
@@ -47,6 +48,7 @@ h3 { font-size: 1.05rem; }
 .text-button:disabled { color: #8b9991; cursor: default; }
 .selection-note, .muted, .intro, .meta { color: var(--muted); }
 .selection-note, .intro { margin: .4rem 0 1rem; font-size: .93rem; }
+.save-warning { color: #77490d; margin-bottom: .8rem; font-size: .87rem; }
 .muted { font-size: .84rem; }
 #selected-list, #choices { display: flex; gap: 7px; flex-wrap: wrap; }
 #selected-list:not(:empty) { margin-bottom: 1rem; }
@@ -108,4 +110,9 @@ select { padding: 0 .45rem; }
     .card-body { padding: .65rem; }
     .brand { font-size: 1rem; }
     .card-body h4 { font-size: 1rem; }
+}
+@media (max-width: 480px) {
+    .header-inner { padding-block: .75rem .35rem; }
+    .header-inner nav { width: 100%; justify-content: space-between; }
+    .header-inner nav a { padding-block: .45rem; }
 }

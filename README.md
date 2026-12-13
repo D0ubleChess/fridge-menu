@@ -12,6 +12,10 @@ Java 接口比较必需食材与已选食材，返回 `ready` 和 `almost` 两�
 
 打开[菜谱图册](http://127.0.0.1:8081/recipes)可以浏览全部菜谱，也可以按菜名和菜品分类组合查找。点开菜谱可看成菜图、用时、每种食材的参考用量和分步做法。详情沿用首页保存的冰箱食材，逐项标出已有和缺少的食材。从详情返回图册时会保留查找条件。
 
+在菜谱详情里可以逐项加入缺料，也可以一次加入全部缺料。[购物清单](http://127.0.0.1:8081/shopping-list)按食材去重。例如番茄鸡蛋面和清汤鸡蛋面都缺挂面，加入一次后，另一道菜会显示“已在清单”。点击“移除”只从清单删去该项，点击“已买到”会同时放进冰箱。首页手动勾选已有食材时，对应的待买项也会移出清单。
+
+冰箱和清单在同一浏览器的同一站点下共享。浏览器用一次 `localStorage` 写入保存两组食材 ID，刷新后可以继续使用。旧版已勾选的食材会自动保留。
+
 ## 启动开发环境
 
 打开首页即可选菜。[运行状态页](http://127.0.0.1:8081/status)展示 MySQL 实际返回的数据库名称和 UTC 查询时间。
@@ -50,6 +54,13 @@ docker compose exec -T db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" exec mysql --defaul
 只有鸡蛋和番茄时，番茄炒蛋缺料为 0，番茄鸡蛋面只缺挂面，青椒土豆丝缺青椒和土豆。油、盐和水按常备调料处理。
 
 用标准样例启动后，运行 `python3 -B -m unittest discover -s tests` 可核对匹配分组与缺料名称、图册组合筛选、详情返回链接和无效菜谱提示。
+
+购物清单的浏览器回归测试使用 Node.js、Playwright 和本机 Chrome。在项目根目录执行下列命令，测试会在独立会话中验证旧版食材恢复、跨菜谱去重、移除、买到和刷新后的匹配结果。
+
+```sh
+npm install --prefix target/browser-tests --no-save playwright
+NODE_PATH=target/browser-tests/node_modules node --test tests/test_shopping.cjs
+```
 
 ### 本机 Tomcat 调试
 

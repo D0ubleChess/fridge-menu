@@ -1,4 +1,4 @@
-import {readPantry, savePantry, onPantryChange} from "./pantry.js";
+import {readKitchen, updateKitchen, onKitchenChange} from "./pantry.js";
 
 const workspace = document.querySelector("#workspace");
 if (workspace) startPicker(workspace);
@@ -13,12 +13,13 @@ function startPicker(root) {
     compact.addEventListener("change", event => { picker.open = !event.matches; });
     byId("choose-link").addEventListener("click", () => { picker.open = true; });
 
-    function savedSelection() {
-        return new Set([...readPantry()].filter(id => names.has(id)));
+    function knownIds(ids) {
+        return new Set([...ids].filter(id => names.has(id)));
     }
 
-    let selected = savedSelection();
+    let selected = knownIds(readKitchen()?.pantry ?? []);
     let activeRequest;
+    let pendingEdits = 0;
 
     function filterChoices() {
         const keyword = byId("search").value.trim();
@@ -32,9 +33,30 @@ function startPicker(root) {
     byId("search").addEventListener("input", filterChoices);
     byId("category").addEventListener("change", filterChoices);
 
-    function updateSelection() {
-        selected = new Set([...selected].filter(id => names.has(id)));
-        savePantry(selected);
+    async function updateSelection(edit) {
+        // 先响应点选，待各标签的写入排完队后再核对冰箱。
+        edit(selected);
+        renderSelection();
+        pendingEdits++;
+        try {
+            await updateKitchen(({pantry}) => edit(pantry));
+            byId("save-warning").hidden = true;
+        } catch {
+            // 禁止本地存储时，仍能在当前页面选菜。
+            byId("save-warning").hidden = false;
+        } finally {
+            pendingEdits--;
+        }
+        if (byId("save-warning").hidden) syncSelection();
+    }
+
+    function syncSelection() {
+        if (pendingEdits) return;
+        const state = readKitchen();
+        if (!state) return;
+        const next = knownIds(state.pantry);
+        if (selected.size === next.size && [...next].every(id => selected.has(id))) return;
+        selected = next;
         renderSelection();
     }
 
@@ -60,32 +82,28 @@ function startPicker(root) {
         const button = event.target.closest("button[data-id]");
         if (!button) return;
         const id = Number(button.dataset.id);
-        if (selected.has(id)) selected.delete(id);
-        else selected.add(id);
-        updateSelection();
+        const remove = selected.has(id);
+        updateSelection(pantry => remove ? pantry.delete(id) : pantry.add(id));
     });
     byId("selected-list").addEventListener("click", event => {
         const button = event.target.closest("button[data-remove]");
         if (!button) return;
-        selected.delete(Number(button.dataset.remove));
-        updateSelection();
+        updateSelection(pantry => pantry.delete(Number(button.dataset.remove)));
         (byId("selected-list").firstElementChild || byId("picker").querySelector("summary")).focus();
     });
     byId("clear").addEventListener("click", () => {
-        selected.clear();
-        updateSelection();
+        updateSelection(pantry => pantry.clear());
     });
     byId("sample-recipes").addEventListener("click", event => {
         const button = event.target.closest("button[data-ids]");
         if (!button) return;
-        selected = new Set(button.dataset.ids.split(",").map(Number));
-        updateSelection();
+        updateSelection(pantry => {
+            pantry.clear();
+            for (const id of button.dataset.ids.split(",")) pantry.add(Number(id));
+        });
         byId("results-title").focus();
     });
-    onPantryChange(() => {
-        selected = savedSelection();
-        renderSelection();
-    });
+    onKitchenChange(syncSelection);
     byId("retry").addEventListener("click", refreshMatches);
 
     async function refreshMatches() {

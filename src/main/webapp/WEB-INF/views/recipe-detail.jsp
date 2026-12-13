@@ -44,12 +44,20 @@
                 <ul class="portion-list">
                     <c:forEach items="${detail.portions()}" var="portion">
                         <li data-ingredient-id="${portion.id()}">
-                            <strong><c:out value="${portion.name()}"/></strong>
-                            <span class="amount"><c:out value="${portion.amount()}"/></span>
+                            <div class="portion-info">
+                                <strong><c:out value="${portion.name()}"/></strong>
+                                <span class="amount"><c:out value="${portion.amount()}"/></span>
+                            </div>
                             <span class="pantry-state" hidden></span>
+                            <button class="add-item" type="button" hidden>加入清单</button>
                         </li>
                     </c:forEach>
                 </ul>
+                <div class="list-actions">
+                    <button id="add-missing" type="button" class="text-button" hidden>加入全部缺料</button>
+                    <a id="view-list" href="<c:url value='/shopping-list'/>" hidden>查看购物清单 <span aria-hidden="true">→</span></a>
+                </div>
+                <p id="list-feedback" role="status" class="muted"></p>
             </section>
             <section class="instructions" aria-labelledby="steps-title">
                 <h2 id="steps-title">分步做法</h2>

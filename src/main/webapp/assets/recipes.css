@@ -25,11 +25,20 @@
 .ingredients-panel { padding: 1.2rem; }
 #pantry-count { margin-top: .25rem; }
 .portion-list, .step-list { padding: 0; margin: .8rem 0 0; }
-.portion-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .65rem; align-items: baseline; padding: .7rem 0; border-top: 1px solid var(--line); }
+.portion-list li { display: flex; gap: .55rem; align-items: center; padding: .7rem 0; border-top: 1px solid var(--line); }
+.portion-info { flex: 1; display: flex; align-items: baseline; flex-wrap: wrap; gap: .1rem .65rem; overflow-wrap: anywhere; }
 .portion-list li:last-child { padding-bottom: 0; }
 .amount { color: var(--muted); font-size: .92rem; }
 .pantry-state { color: #77490d; background: #fbefda; font-size: .79rem; padding: .1rem .46rem; border-radius: 5px; }
 .pantry-state.present { color: #24563a; background: #e2efdf; }
+.add-item { border: 1px solid #abc5b2; border-radius: 7px; color: var(--green); background: #f6faf5; padding: .45rem .55rem; font-size: .84rem; font-weight: 600; }
+.add-item:hover:enabled { background: #e2efdf; }
+.add-item:disabled { background: transparent; color: var(--muted); border-color: transparent; cursor: default; }
+.list-actions { display: flex; align-items: center; justify-content: space-between; gap: .7rem; flex-wrap: wrap; }
+.list-actions:has(> :not([hidden])) { border-top: 1px solid var(--line); padding-top: .8rem; margin-top: .8rem; }
+.list-actions a { color: var(--green); font-size: .88rem; text-decoration: none; font-weight: 650; }
+.list-actions a:hover { text-decoration: underline; }
+#list-feedback:not(:empty) { margin-top: .5rem; }
 .step-list { padding-left: 2.35rem; }
 .step-list li { padding: .55rem 0 .75rem .5rem; border-bottom: 1px solid var(--line); line-height: 1.75; }
 .step-list li::marker { color: var(--green); font-weight: 750; font-size: 1.18rem; }

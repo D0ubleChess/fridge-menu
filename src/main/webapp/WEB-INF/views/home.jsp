@@ -10,13 +10,8 @@
     <script type="module" src="<c:url value='/assets/home.js'/>"></script>
 </head>
 <body>
-<header class="site-header"><div class="shell header-inner">
-    <a class="brand" href="<c:url value='/'/>"><span class="fridge-mark" aria-hidden="true"><i></i></span>冰箱里有什么</a>
-    <nav aria-label="主导航">
-        <c:if test="${not unavailable}"><a href="#pantry">我的食材</a><a href="#results">菜谱匹配</a></c:if>
-        <a href="<c:url value='/recipes'/>">菜谱图册</a>
-    </nav>
-</div></header>
+<c:set var="homePage" value="${true}"/>
+<%@ include file="recipe-header.jspf" %>
 <main class="shell">
 <c:choose><c:when test="${unavailable}">
     <h1>暂时无法加载食材</h1><p>请稍后刷新页面。</p>
@@ -34,6 +29,7 @@
         <section id="pantry" class="pantry panel" aria-labelledby="pantry-title">
             <div class="heading-row"><h2 id="pantry-title">我的食材</h2><button type="button" id="clear" class="text-button" disabled>清空</button></div>
             <p class="selection-note">已选 <strong id="selected-count">0</strong> 种食材</p>
+            <p class="save-warning" id="save-warning" role="alert" hidden>浏览器无法保存，本次选择仅在当前页面有效。</p>
             <div id="selected-list" aria-label="已选食材"></div>
             <details id="picker" open>
                 <summary>选择食材<span aria-hidden="true" class="toggle-arrow">⌄</span></summary>
