@@ -16,17 +16,24 @@ Java 接口比较必需食材与已选食材，返回 `ready` 和 `almost` 两�
 
 冰箱和清单在同一浏览器的同一站点下共享。浏览器用一次 `localStorage` 写入保存两组食材 ID，刷新后可以继续使用。旧版已勾选的食材会自动保留。
 
+从导航栏进入[后台管理](http://127.0.0.1:8081/admin)，管理员可以按名称搜索、新增、编辑和删除菜谱与食材。菜谱里每行填写一步做法，至少选择一种食材并写明用量。菜谱和配料一起保存，游客刷新后就能看到新的匹配结果。删除食材前可以查看哪些菜谱用到了它，点击菜名即可修改配料。
+
 ## 启动开发环境
 
 打开首页即可选菜。[运行状态页](http://127.0.0.1:8081/status)展示 MySQL 实际返回的数据库名称和 UTC 查询时间。
 
 ### Docker Compose 演示
 
-在项目根目录运行。首次启动前创建本地配置文件，已有配置时沿用原文件。以下命令适用于 macOS 或 Linux，生成的数据库密码仅保存在当前项目的 `.env`。也可以根据 `.env.example` 手动填写密码。
+在项目根目录运行。首次启动前根据 `.env.example` 填写本地配置，或在 macOS、Linux 上用以下命令生成数据库密码和管理员密码。
 
 ```sh
-(set -C; umask 077; { printf 'DB_PASSWORD='; openssl rand -hex 24; } > .env)
+(set -C; umask 077; {
+  printf 'DB_PASSWORD='; openssl rand -hex 24
+  printf 'ADMIN_USERNAME=admin\nADMIN_PASSWORD='; openssl rand -hex 24
+} > .env)
 ```
+
+已有 `.env` 时保留原数据库密码，补上缺少的 `ADMIN_USERNAME` 和 `ADMIN_PASSWORD`。启动时只在管理员表为空且已配置密码时创建第一个账号，用户名默认为 `admin`。数据库保存加盐后的密码哈希，修改环境变量并重启不会重设已有账号。未配置初始密码时，前台仍可正常使用。登录后连续 30 分钟无操作需重新登录。
 
 ```sh
 docker compose up -d --build --wait
@@ -60,6 +67,13 @@ docker compose exec -T db sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" exec mysql --defaul
 ```sh
 npm install --prefix target/browser-tests --no-save playwright
 NODE_PATH=target/browser-tests/node_modules node --test tests/test_shopping.cjs
+```
+
+后台测试使用 Node.js 22 或更高版本、上述浏览器依赖和已配置的管理员账号，会在指定的本机样例库里新增并清理测试记录。请在独立测试实例上运行，将地址换成对应端口。
+
+```sh
+FRIDGE_MENU_URL=http://127.0.0.1:18081 NODE_PATH=target/browser-tests/node_modules \
+  node --env-file=.env --test tests/test_admin.cjs
 ```
 
 ### 本机 Tomcat 调试

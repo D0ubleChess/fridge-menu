@@ -1,0 +1,69 @@
+.admin-page, .login-page { max-width: 1000px; padding: clamp(1.3rem, 4vw, 3rem) 0 4rem; overflow-wrap: anywhere; }
+.narrow-page { max-width: 520px; }
+.editor-page { max-width: 820px; }
+.login-page { max-width: 830px; padding-top: clamp(2rem, 10vh, 7rem); }
+.login-panel { display: grid; grid-template-columns: 1fr 1fr; }
+.login-panel img { width: 100%; height: 100%; object-fit: cover; }
+.login-panel .fields { padding: clamp(1.5rem, 4.5vw, 3.5rem); }
+.login-panel .primary { width: 100%; justify-content: center; margin-top: .35rem; }
+h1 { font-size: clamp(1.45rem, 3vw, 2rem); line-height: 1.3; margin: 0; letter-spacing: -.035em; }
+.primary { border: 0; gap: .3rem; }
+.secondary { padding: .5rem 1rem; background: #edf5ed; color: var(--green); border: 1px solid #bdd2bf; border-radius: 8px; }
+.secondary:hover { background: #e4efe5; }
+.manage-search, .row-actions, .uses { display: flex; align-items: center; gap: 1rem; font-size: .9rem; }
+.manage-search { margin: 1.35rem 0 1rem; gap: .65rem; }
+.manage-search a, .back { color: var(--muted); }
+.manage-search input { background: white; }
+.list-count { color: var(--muted); font-size: .88rem; margin-bottom: .65rem; }
+.records { list-style: none; padding: 0; margin: 0; border-radius: 12px; overflow: hidden; }
+.records li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: .85rem 1.2rem; background: white; border: 1px solid var(--line); }
+.records li:first-child { border-radius: 12px 12px 0 0; }
+.records li:last-child { border-radius: 0 0 12px 12px; }
+.records li:only-child { border-radius: 12px; }
+.records li + li { border-top: 0; }
+.records li:hover { background: #fcfdfa; }
+.thumb { display: block; width: 88px; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 7px; }
+.record-name { font-size: 1.02rem; font-weight: 650; }
+.record-info p { margin-top: .18rem; }
+.ingredient-records li { grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) auto; }
+.row-actions a, .record-name, .uses a, .back { text-decoration: none; }
+.row-actions a:hover, .record-name:hover, .uses a:hover, .back:hover { text-decoration: underline; }
+.row-actions a { padding-block: .5rem; color: var(--green); }
+.row-actions .delete-link { color: #9f4029; }
+.uses { flex-wrap: wrap; gap: .4rem; }
+.uses a { padding: .25rem .6rem; background: #e9f2e8; color: var(--green); border-radius: 6px; font-size: .82rem; }
+.back { display: inline-block; margin-bottom: .85rem; font-size: .9rem; }
+.form-panel { padding: clamp(1.1rem, 4vw, 2rem); }
+.form-panel:not(.fields) > * + * { display: flex; margin-top: 1.2rem; }
+.danger { background: #a13926; }
+.danger:hover { background: #7f291c; }
+.fields, .fields label, #portions { display: grid; min-width: 0; gap: 1.25rem; }
+.fields label { gap: .35rem; font-size: .93rem; font-weight: 600; }
+.fields input, .fields select, .fields textarea {
+    font-family: inherit; color: inherit; font-weight: 400; font-size: 1rem;
+    min-width: 0; width: 100%; height: 2.75rem; padding: .5rem .7rem; border: 1px solid #bdcfc2; border-radius: 7px; background: #fcfdfa;
+}
+.fields textarea { resize: vertical; height: auto; line-height: 1.7; }
+.form-error, .notice { font-size: .92rem; padding: .7rem .95rem; border-radius: 8px; }
+.form-error { background: #fbeee7; color: #8c3017; }
+.notice { background: #e3f1e5; color: var(--green); margin-top: 1rem; }
+.dish-fields, .portion { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr) minmax(8rem, 1fr); gap: .8rem; }
+.portions { border-block: 1px solid var(--line); padding-block: .8rem 1.2rem; }
+.portions h2 { font-size: 1rem; }
+#portions { margin-top: .55rem; gap: .65rem; }
+.portion { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+@media (max-width: 620px) {
+    .login-panel { grid-template-columns: 1fr; }
+    .login-panel img { height: clamp(110px, 38vw, 175px); }
+    .records li { padding: .8rem; gap: .65rem; }
+    .row-actions { gap: .8rem; }
+    .thumb { width: 64px; }
+    .record-name { font-size: .96rem; }
+    .ingredient-records li { grid-template-columns: minmax(0, 1fr) auto; }
+    .ingredient-records .row-actions { grid-column: 2; grid-row: 1; }
+    .ingredient-records .uses { grid-column: 1 / -1; }
+    .dish-fields { grid-template-columns: minmax(0, 1fr) minmax(7.2rem, .8fr); }
+    .dish-fields label:first-child { grid-column: 1 / -1; }
+    .portion { gap: .45rem; }
+    .portion input, .portion select { padding-inline: .4rem; }
+}

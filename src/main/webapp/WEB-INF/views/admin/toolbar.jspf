@@ -1,0 +1,15 @@
+<%@ page pageEncoding="UTF-8" %>
+<c:url var="base" value="${section}"/>
+<div class="heading-row admin-title">
+    <h1><c:out value="${pageTitle}"/></h1>
+    <a class="primary" href="${base}/new"><span aria-hidden="true">＋</span>新增<c:out value="${kind}"/></a>
+</div>
+<c:if test="${not empty notice}"><p class="notice" role="status"><c:out value="${notice}"/></p></c:if>
+<form class="manage-search" action="${base}" method="get" role="search">
+    <label class="search-wrap">
+        <span class="search-icon" aria-hidden="true"></span>
+        <input type="search" name="q" value="<c:out value='${keyword}'/>" placeholder="搜索${kind}名称" aria-label="搜索${kind}名称">
+    </label>
+    <button class="secondary" type="submit">搜索</button>
+    <c:if test="${not empty keyword}"><a href="${base}">清除筛选</a></c:if>
+</form>

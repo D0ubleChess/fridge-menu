@@ -9,5 +9,6 @@
         </c:otherwise></c:choose>
         <a href="<c:url value='/recipes'/>">菜谱图册</a>
         <a href="<c:url value='/shopping-list'/>" ${shoppingPage ? 'aria-current="page"' : ''}>购物清单</a>
+        <a href="<c:url value='/admin'/>">后台管理</a>
     </nav>
 </div></header>

@@ -1,0 +1,29 @@
+<%@ page pageEncoding="UTF-8" %>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><c:out value="${pageTitle}"/> · 冰箱里有什么</title>
+    <link rel="stylesheet" href="<c:url value='/assets/home.css'/>">
+    <link rel="stylesheet" href="<c:url value='/assets/admin.css'/>">
+</head>
+<body>
+<header class="site-header">
+    <div class="shell header-inner">
+        <a class="brand" href="<c:url value='/'/>"><span class="fridge-mark" aria-hidden="true"><i></i></span>冰箱里有什么</a>
+        <nav aria-label="后台导航">
+            <c:if test="${not empty adminName}">
+                <a href="<c:url value='/admin/recipes'/>" ${section eq '/admin/recipes' ? 'aria-current="page"' : ''}>菜谱管理</a>
+                <a href="<c:url value='/admin/ingredients'/>" ${section eq '/admin/ingredients' ? 'aria-current="page"' : ''}>食材管理</a>
+            </c:if>
+            <a href="<c:url value='/'/>">返回前台</a>
+            <c:if test="${not empty adminName}">
+                <form method="post" action="<c:url value='/admin/logout'/>">
+                    <input type="hidden" name="csrf" value="${csrf}">
+                    <button class="text-button" type="submit">退出登录</button>
+                </form>
+            </c:if>
+        </nav>
+    </div>
+</header>

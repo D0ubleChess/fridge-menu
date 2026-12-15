@@ -9,6 +9,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; line-height: 1.55; }
+.recipe-card, .recipe-copy, .step-list, .chip, #selected-list button { overflow-wrap: anywhere; }
 button, input, select { font: inherit; color: inherit; }
 button, select, summary { cursor: pointer; }
 a { color: inherit; }
@@ -113,6 +114,9 @@ select { padding: 0 .45rem; }
 }
 @media (max-width: 480px) {
     .header-inner { padding-block: .75rem .35rem; }
-    .header-inner nav { width: 100%; justify-content: space-between; }
+    .header-inner nav { width: 100%; justify-content: space-between; gap: .25rem; }
     .header-inner nav a { padding-block: .45rem; }
+}
+@media (max-width: 360px) {
+    .header-inner nav a { font-size: .79rem; }
 }

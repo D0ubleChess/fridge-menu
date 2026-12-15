@@ -9,11 +9,19 @@ if [ ! -f "$war" ]; then
     printf '找不到 %s，请先运行 mvn package。\n' "$war" >&2
     exit 1
 fi
-if [ -z "${DB_PASSWORD:-}" ] && [ -f .env ]; then
+if [ -f .env ]; then
+    # 优先使用启动命令传入的配置，缺少的值从本地文件读取。
+    local_db_password=${DB_PASSWORD:-}
+    local_admin_username=${ADMIN_USERNAME:-}
+    local_admin_password=${ADMIN_PASSWORD:-}
     . ./.env
+    DB_PASSWORD=${local_db_password:-${DB_PASSWORD:-}}
+    ADMIN_USERNAME=${local_admin_username:-${ADMIN_USERNAME:-admin}}
+    ADMIN_PASSWORD=${local_admin_password:-${ADMIN_PASSWORD:-}}
 fi
 : "${DB_PASSWORD:?请在 .env 中设置 DB_PASSWORD}"
 export DB_PASSWORD
+export ADMIN_USERNAME ADMIN_PASSWORD
 export DB_USER="${DB_USER:-fridge_app}"
 export JDBC_URL="${JDBC_URL:-jdbc:mysql://127.0.0.1:3307/fridge_menu?connectTimeout=3000&socketTimeout=5000}"
 export CATALINA_BASE="$PWD/target/tomcat-local"
