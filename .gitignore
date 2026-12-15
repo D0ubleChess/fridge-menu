@@ -19,3 +19,6 @@ out/
 
 # 本地运行凭据
 /.env
+
+# 在本机和 Compose 间共用的上传图片
+/var/covers/

@@ -14,6 +14,12 @@ import java.util.Map;
 public final class CatalogEditor {
     public record RecipeData(String name, String category, String summary, int minutes,
                              List<String> steps, Map<Long, String> amounts) {}
+    public record RecipeChange(boolean saved, String previousCover) {}
+
+    @FunctionalInterface
+    private interface RecipeWrite {
+        void execute(Connection conn) throws SQLException;
+    }
 
     private static final Gson JSON = new Gson();
     private final DataSource source;
@@ -42,26 +48,45 @@ public final class CatalogEditor {
         }
     }
 
-    public boolean deleteRecipe(long id) throws SQLException {
+    public boolean usesCover(String key) throws SQLException {
         try (Connection conn = source.getConnection();
-             PreparedStatement query = conn.prepareStatement("DELETE FROM recipe WHERE id = ?")) {
-            query.setLong(1, id);
-            return query.executeUpdate() == 1;
+             PreparedStatement query = conn.prepareStatement("SELECT 1 FROM recipe WHERE cover_key = ? LIMIT 1")) {
+            query.setString(1, key);
+            try (ResultSet rows = query.executeQuery()) {
+                return rows.next();
+            }
         }
     }
 
-    public boolean saveRecipe(Long id, RecipeData data) throws SQLException {
+    public RecipeChange deleteRecipe(long id) throws SQLException {
+        return changeRecipe(id, conn -> {
+            try (PreparedStatement query = conn.prepareStatement("DELETE FROM recipe WHERE id = ?")) {
+                query.setLong(1, id);
+                query.executeUpdate();
+            }
+        });
+    }
+
+    public RecipeChange saveRecipe(Long id, RecipeData data, String coverKey) throws SQLException {
+        return changeRecipe(id, conn -> {
+            long recipeId = writeRecipe(conn, id, data, coverKey);
+            replacePortions(conn, recipeId, data.amounts());
+        });
+    }
+
+    private RecipeChange changeRecipe(Long id, RecipeWrite write) throws SQLException {
         try (Connection conn = source.getConnection()) {
             conn.setAutoCommit(false);
             try {
-                long recipeId = writeRecipe(conn, id, data);
-                if (recipeId == 0) {
+                // 在同一事务内取到本次真正替换的封面，避免并发编辑时误删或遗漏图片。
+                String previousCover = id == null ? null : lockCover(conn, id);
+                if (id != null && previousCover == null) {
                     conn.rollback();
-                    return false;
+                    return new RecipeChange(false, null);
                 }
-                replacePortions(conn, recipeId, data.amounts());
+                write.execute(conn);
                 conn.commit();
-                return true;
+                return new RecipeChange(true, previousCover);
             } catch (SQLException | RuntimeException exception) {
                 conn.rollback();
                 throw exception;
@@ -69,18 +94,34 @@ public final class CatalogEditor {
         }
     }
 
-    private long writeRecipe(Connection conn, Long id, RecipeData data) throws SQLException {
+    private String lockCover(Connection conn, long id) throws SQLException {
+        try (PreparedStatement query = conn.prepareStatement("SELECT cover_key FROM recipe WHERE id = ? FOR UPDATE")) {
+            query.setLong(1, id);
+            try (ResultSet rows = query.executeQuery()) {
+                return rows.next() ? rows.getString(1) : null;
+            }
+        }
+    }
+
+    private long writeRecipe(Connection conn, Long id, RecipeData data, String coverKey) throws SQLException {
         String sql = id == null
-                ? "INSERT INTO recipe (name, category, summary, minutes, steps) VALUES (?, ?, ?, ?, ?)"
-                : "UPDATE recipe SET name = ?, category = ?, summary = ?, minutes = ?, steps = ? WHERE id = ?";
+                ? """
+                  INSERT INTO recipe (name, category, summary, minutes, steps, cover_key)
+                  VALUES (?, ?, ?, ?, ?, COALESCE(?, DEFAULT(cover_key)))
+                  """
+                : """
+                  UPDATE recipe SET name = ?, category = ?, summary = ?, minutes = ?, steps = ?,
+                         cover_key = COALESCE(?, cover_key) WHERE id = ?
+                  """;
         try (PreparedStatement query = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             query.setString(1, data.name());
             query.setString(2, data.category());
             query.setString(3, data.summary());
             query.setInt(4, data.minutes());
             query.setString(5, JSON.toJson(data.steps()));
-            if (id != null) query.setLong(6, id);
-            if (query.executeUpdate() == 0) return 0;
+            query.setString(6, coverKey);
+            if (id != null) query.setLong(7, id);
+            query.executeUpdate();
             if (id != null) return id;
             try (ResultSet keys = query.getGeneratedKeys()) {
                 if (!keys.next()) throw new SQLException("无法取得新增菜谱编号");

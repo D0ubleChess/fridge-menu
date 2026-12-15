@@ -40,7 +40,15 @@ docker compose up -d --build --wait
 docker compose ps
 ```
 
-打开 [Compose 首页](http://127.0.0.1:8081/)。数据库为 `fridge_menu`，应用用户为 `fridge_app`，MySQL 在本机端口 `3307` 提供调试连接。停止服务可运行 `docker compose down`，数据保存在命名卷中。首次初始化后请保留对应的本地密码。
+打开 [Compose 首页](http://127.0.0.1:8081/)。数据库为 `fridge_menu`，应用用户为 `fridge_app`，MySQL 在本机端口 `3307` 提供调试连接。停止服务可运行 `docker compose down`，数据库保存在命名卷中，上传的图片保存在本机目录。首次初始化后请保留对应的本地密码。
+
+### 上传和更换菜谱封面
+
+在[菜谱管理](http://127.0.0.1:8081/admin/recipes)中新增或编辑菜谱，选择一张 JPEG 或 PNG，查看预览后点击「保存菜谱」。每张图片最多 5 MB，分辨率上限为 5000 万像素。取消选择会恢复原预览。只修改文字或配料时，已有封面保持不变。保存失败时，重新选择图片再提交。
+
+服务端实际解码图片，按识别出的格式生成随机文件名。数据库的 `recipe.cover_key` 保存 `uploads/文件名`。成功换图或删除菜谱后，服务端检查旧图是否仍有菜谱引用，再清理闲置的上传文件。内置样例图随 WAR 保留。
+
+Compose 和本机调试脚本默认共用项目下的 `var/covers/`，目录由启动程序创建，已加入 Git 忽略规则。需要更换位置时，在 `.env` 中把 `COVER_DIR` 设为本机可写的绝对路径，将已有图片移到该目录后重启。Compose 把它挂载到容器的 `/var/lib/fridge-menu/covers`。备份和恢复时请配套保存 MySQL 数据和该目录中的图片，保留原文件名。
 
 ### 初始化和核对菜谱数据
 
@@ -69,7 +77,7 @@ npm install --prefix target/browser-tests --no-save playwright
 NODE_PATH=target/browser-tests/node_modules node --test tests/test_shopping.cjs
 ```
 
-后台测试使用 Node.js 22 或更高版本、上述浏览器依赖和已配置的管理员账号，会在指定的本机样例库里新增并清理测试记录。请在独立测试实例上运行，将地址换成对应端口。
+后台测试使用 Node.js 22 或更高版本、上述浏览器依赖和已配置的管理员账号。测试会新增并清理临时食材、菜谱和封面，验证登录权限、配料更新、错误文件、换图和删除。请在独立测试实例上运行，将地址换成对应端口。
 
 ```sh
 FRIDGE_MENU_URL=http://127.0.0.1:18081 NODE_PATH=target/browser-tests/node_modules \

@@ -146,7 +146,7 @@ function startPicker(root) {
             const card = document.createElement("article");
             card.className = "recipe-card";
             const image = document.createElement("img");
-            image.src = root.dataset.covers + encodeURIComponent(recipe.coverKey);
+            image.src = root.dataset.covers + recipe.coverKey.split("/").map(encodeURIComponent).join("/");
             image.alt = "";
             image.loading = "lazy";
             const body = document.createElement("div");

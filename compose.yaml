@@ -33,6 +33,11 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:?请在 .env 中设置 DB_PASSWORD}
       ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      COVER_DIR: /var/lib/fridge-menu/covers
+    volumes:
+      - type: bind
+        source: ${COVER_DIR:-./var/covers}
+        target: /var/lib/fridge-menu/covers
     ports:
       - "127.0.0.1:8081:8080"
     healthcheck:

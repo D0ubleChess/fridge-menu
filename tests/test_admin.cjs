@@ -47,6 +47,10 @@ test("访客无法写入，登录轮换会话，退出后原会话失效", optio
         }
     }
     const token = await csrf(page);
+    const upload = await page.request.post("/admin/recipes/new", {
+        multipart: {csrf: token, cover: {name: "a.jpg", mimeType: "image/jpeg", buffer: Buffer.from("x")}}
+    });
+    assert.equal(upload.status(), 401);
     const before = (await page.context().cookies()).find(cookie => cookie.name === "JSESSIONID");
     assert.ok(before.httpOnly);
     assert.equal(before.sameSite, "Lax");
@@ -158,4 +162,90 @@ test("食材和菜谱增删改查，配料去重、关联保护及前台匹配�
         if (recipeId) await removeRecord(page, "recipes", recipeId);
         if (itemId) await removeRecord(page, "ingredients", itemId);
     }
+});
+
+test("上传 JPEG、预览和取消、拒绝无效封面、更换 PNG 及删除清理", options, async t => {
+    const page = await openAdmin(t);
+    const dish = "封面测试" + randomUUID().slice(0, 8);
+    const input = page.locator('input[name="cover"]');
+    const preview = page.locator("#cover-preview");
+    const saveDish = async () => {
+        await page.getByRole("button", {name: "保存菜谱"}).click();
+        await page.getByRole("status").filter({hasText: dish}).waitFor();
+    };
+    const getCover = async () => {
+        const {ready} = await (await page.request.get("/api/matches?ingredientId=1")).json();
+        return "/assets/covers/" + ready.find(row => row.name === dish).coverKey;
+    };
+    const jpeg = await (await page.request.get("/assets/covers/tomato-eggs.jpg")).body();
+    await page.getByRole("link", {name: "新增菜谱"}).click();
+    const png = await preview.screenshot({type: "png"});
+    const initial = await preview.getAttribute("src");
+    const first = {name: "原图.jpg", mimeType: "image/jpeg", buffer: jpeg};
+    const second = {name: "新图.png", mimeType: "image/png", buffer: png};
+    await input.setInputFiles(first);
+    assert.match(await preview.getAttribute("src"), /^blob:/);
+    await page.getByRole("button", {name: "取消选择"}).click();
+    assert.equal(await preview.evaluate(img => new URL(img.src).pathname), initial);
+    await page.getByLabel("菜名").fill(dish);
+    await page.getByLabel("菜品分类").fill("家常菜");
+    await page.getByLabel("用时").fill("8");
+    await page.getByLabel("分步做法").fill("炒熟出锅");
+    await page.locator('[name="ingredientId"]').selectOption("1");
+    await page.locator('[name="amount"]').fill("1 个");
+    await input.setInputFiles(first);
+    await saveDish();
+    const id = await findRecord(page, "recipes", dish);
+    const edit = "/admin/recipes/edit?id=" + id;
+    let oldKey, newKey;
+    try {
+        oldKey = await getCover();
+        assert.match(oldKey, /^\/assets\/covers\/uploads\/[a-f0-9-]{36}\.jpg$/);
+        assert.ok((await (await page.request.get(oldKey)).body()).equals(jpeg));
+        await page.goto(edit);
+        assert.equal(await preview.getAttribute("src"), oldKey);
+        await page.getByLabel("简介").fill("保留原图");
+        await saveDish();
+        assert.equal(await getCover(), oldKey);
+
+        const fields = {csrf: await csrf(page), name: dish, category: "家常菜", minutes: "10",
+            summary: "保留表单内容", steps: "翻炒", ingredientId: "1", amount: "1 个"};
+        for (const [buffer, code, reason] of [
+            [Buffer.alloc(0), 400, "文件为空"],
+            [Buffer.from("这不是图片"), 400, "JPEG 或 PNG"],
+            [jpeg.subarray(0, 64), 400, "JPEG 或 PNG"],
+            [jpeg.subarray(0, Math.floor(jpeg.length / 2)), 400, "JPEG 或 PNG"],
+            [Buffer.alloc(5 * 1024 * 1024 + 1), 413, "5 MB"]
+        ]) {
+            const response = await page.request.post(edit, {
+                multipart: {...fields, cover: {...first, buffer}}, maxRedirects: 0
+            });
+            assert.equal(response.status(), code);
+            const html = await response.text();
+            assert.ok(html.includes(reason) && html.includes("保留表单内容"));
+            assert.equal(await getCover(), oldKey);
+        }
+        await page.goto(edit);
+        assert.equal(await page.getByLabel("简介").inputValue(), "保留原图");
+        await input.setInputFiles(second);
+        await saveDish();
+        newKey = await getCover();
+        assert.match(newKey, /^\/assets\/covers\/uploads\/[a-f0-9-]{36}\.png$/);
+        assert.equal((await page.request.get(oldKey)).status(), 404);
+        const image = await page.request.get(newKey);
+        assert.equal(image.headers()["content-type"], "image/png");
+        assert.ok((await image.body()).equals(png));
+        await page.goto("/recipes/detail?id=" + id);
+        assert.equal(await page.locator(".recipe-intro img").getAttribute("src"), newKey);
+        await page.goto("/");
+        await page.evaluate(() => localStorage.setItem("fridge-menu.pantry", "[1]"));
+        await page.reload();
+        const matched = page.locator("#ready article").filter({hasText: dish}).locator("img");
+        assert.equal(await matched.getAttribute("src"), newKey);
+        await matched.evaluate(img => img.decode());
+    } finally {
+        await removeRecord(page, "recipes", id);
+    }
+    assert.equal((await page.request.get(newKey)).status(), 404);
+    assert.equal((await page.request.get(initial)).status(), 200);
 });

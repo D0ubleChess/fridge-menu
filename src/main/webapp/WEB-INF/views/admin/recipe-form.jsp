@@ -4,7 +4,7 @@
 <%@ include file="head.jspf" %>
 <main class="shell admin-page editor-page">
     <a class="back" href="<c:url value='/admin/recipes'/>">← 返回菜谱管理</a>
-    <form method="post" class="panel fields form-panel">
+    <form method="post" enctype="multipart/form-data" class="panel fields form-panel">
         <h1>${pageTitle}</h1>
         <input type="hidden" name="csrf" value="${csrf}">
         <c:if test="${not empty error}"><p class="form-error" role="alert"><c:out value="${error}"/></p></c:if>
@@ -21,6 +21,21 @@
             <label>用时（分钟）<input name="minutes" type="number" min="1" max="65535" required value="<c:out value='${recipe.minutes()}'/>"></label>
         </div>
         <label>简介（选填）<input name="summary" maxlength="255" value="<c:out value='${recipe.summary()}'/>"></label>
+        <section class="cover-field" aria-labelledby="cover-title">
+            <img id="cover-preview" src="<c:url value='/assets/covers/'/><c:out value='${coverKey}'/>" alt="当前菜谱封面" width="180" height="120">
+            <div>
+                <h2 id="cover-title">菜谱封面（选填）</h2>
+                <p id="cover-hint" class="muted">JPEG 或 PNG，最多 5&nbsp;MB。</p>
+                <div class="cover-actions">
+                    <label class="cover-picker">
+                        ${empty id ? '选择封面' : '更换封面'}
+                        <input type="file" name="cover" accept="image/jpeg,image/png" aria-describedby="cover-hint cover-status">
+                    </label>
+                    <button type="button" class="text-button" id="cancel-cover" hidden>取消选择</button>
+                </div>
+                <p id="cover-status" class="muted" aria-live="polite"><c:if test="${reselectCover}">图片未保存，重试时请重新选择。</c:if></p>
+            </div>
+        </section>
         <section aria-labelledby="portions-heading" class="portions">
             <div class="heading-row">
                 <h2 id="portions-heading">必需食材与用量</h2>

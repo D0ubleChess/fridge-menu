@@ -48,6 +48,16 @@ h1 { font-size: clamp(1.45rem, 3vw, 2rem); line-height: 1.3; margin: 0; letter-s
 .form-error { background: #fbeee7; color: #8c3017; }
 .notice { background: #e3f1e5; color: var(--green); margin-top: 1rem; }
 .dish-fields, .portion { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr) minmax(8rem, 1fr); gap: .8rem; }
+.cover-field { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 1.2rem; align-items: center; }
+.cover-field img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 9px; background: #e8eee6; }
+.cover-field h2 { font-size: 1rem; margin-bottom: .2rem; }
+.cover-actions { display: flex; align-items: center; gap: .35rem .8rem; margin-top: .6rem; flex-wrap: wrap; }
+.fields .cover-picker { position: relative; overflow: hidden; padding: .42rem .8rem; border: 1px solid #b2ccba; border-radius: 7px; background: #f0f6ee; color: var(--green); font-size: .87rem; }
+.cover-picker:focus-within { outline: 3px solid #287956; outline-offset: 3px; }
+.cover-picker:hover { background: #e1efdf; }
+.cover-picker input[type=file] { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: pointer; }
+#cover-status:not(:empty) { margin-top: .45rem; }
+.cover-field:has(input:invalid) #cover-status { color: #8c3017; }
 .portions { border-block: 1px solid var(--line); padding-block: .8rem 1.2rem; }
 .portions h2 { font-size: 1rem; }
 #portions { margin-top: .55rem; gap: .65rem; }
@@ -64,6 +74,9 @@ h1 { font-size: clamp(1.45rem, 3vw, 2rem); line-height: 1.3; margin: 0; letter-s
     .ingredient-records .uses { grid-column: 1 / -1; }
     .dish-fields { grid-template-columns: minmax(0, 1fr) minmax(7.2rem, .8fr); }
     .dish-fields label:first-child { grid-column: 1 / -1; }
+    .cover-field { grid-template-columns: minmax(86px, 34%) minmax(0, 1fr); gap: .8rem; }
+    .cover-actions { column-gap: .5rem; }
+    .fields .cover-picker { padding-inline: .55rem; }
     .portion { gap: .45rem; }
     .portion input, .portion select { padding-inline: .4rem; }
 }
