@@ -22,3 +22,6 @@ out/
 
 # 在本机和 Compose 间共用的上传图片
 /var/covers/
+
+# 数据库和上传图片的本地备份
+/backups/

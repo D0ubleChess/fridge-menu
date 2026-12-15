@@ -7,7 +7,7 @@ services:
       MYSQL_PASSWORD: ${DB_PASSWORD:?请在 .env 中设置 DB_PASSWORD}
       MYSQL_RANDOM_ROOT_PASSWORD: "yes"
     ports:
-      - "127.0.0.1:3307:3306"
+      - "127.0.0.1:${DB_PORT:-3307}:3306"
     volumes:
       - mysql-data:/var/lib/mysql
       - ./db/init:/docker-entrypoint-initdb.d:ro
@@ -39,9 +39,9 @@ services:
         source: ${COVER_DIR:-./var/covers}
         target: /var/lib/fridge-menu/covers
     ports:
-      - "127.0.0.1:8081:8080"
+      - "127.0.0.1:${WEB_PORT:-8081}:8080"
     healthcheck:
-      test: ["CMD", "curl", "--fail", "--silent", "--output", "/dev/null", "http://localhost:8080/"]
+      test: ["CMD", "curl", "--fail", "--silent", "--output", "/dev/null", "http://localhost:8080/status"]
       interval: 10s
       timeout: 8s
       retries: 10

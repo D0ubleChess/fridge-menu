@@ -1,0 +1,6 @@
+# 首次恢复时用空目录替代样例初始化脚本，留给备份 SQL 建表和导入。
+services:
+  db:
+    volumes:
+      - type: tmpfs
+        target: /docker-entrypoint-initdb.d
